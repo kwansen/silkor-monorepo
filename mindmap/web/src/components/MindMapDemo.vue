@@ -421,6 +421,7 @@ onUnmounted(() => {
 
     <!-- AI 助手侧边栏：并列布局面板，保留对话历史 / 流式思考 / 执行反馈 -->
     <AISidebar
+      v-show="aiSidebarOpen"
       v-model="aiPrompt"
       v-model:config="aiConfig"
       :messages="aiMessages"

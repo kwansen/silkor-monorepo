@@ -3,7 +3,7 @@
 // （按创建/更新时间排序 / 打开 / 删除）。状态与持久化由宿主组件负责。
 import { computed, ref } from "vue";
 import type { MindMapDoc } from "../idb";
-import Icon from "./Icon.vue";
+import Icon from "@silkor/web-ui/icon";
 import { OverlayScrollbarsComponent } from "overlayscrollbars-vue";
 
 const props = defineProps<{
@@ -67,7 +67,7 @@ function formatTime(ts: number) {
       title="导图列表"
       @click="dialogOpen = true"
     >
-      <Icon name="i-file" class="h-4 w-4 text-gray-500" />
+      <Icon name="i-file" size="h-4 w-4" class="text-gray-500" />
       <!-- 读库完成前显示骨架占位：占位条与文字同高，就绪后无跳变地替换为真实标题 -->
       <span
         v-if="!props.ready"
@@ -77,7 +77,7 @@ function formatTime(ts: number) {
       <span v-else class="max-w-40 truncate text-xs text-gray-800">
         {{ docName || "未命名标题" }}
       </span>
-      <Icon name="i-chevron-down" class="h-3 w-3 text-gray-400" />
+      <Icon name="i-chevron-down" size="h-3 w-3" class="text-gray-400" />
     </button>
     <button
       class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-gray-800 hover:bg-gray-100"
@@ -85,7 +85,7 @@ function formatTime(ts: number) {
       aria-label="新建导图"
       @click="createDoc"
     >
-      <Icon name="i-plus" class="h-4 w-4" />
+      <Icon name="i-plus" />
     </button>
   </div>
 
@@ -130,7 +130,7 @@ function formatTime(ts: number) {
               aria-label="关闭"
               @click="dialogOpen = false"
             >
-              <Icon name="i-close" class="h-3.5 w-3.5" />
+              <Icon name="i-close" size="h-3.5 w-3.5" />
             </button>
           </div>
 
@@ -160,7 +160,7 @@ function formatTime(ts: number) {
                       : 'bg-gray-100 text-gray-400'
                   "
                 >
-                  <Icon name="i-file" class="h-4 w-4" />
+                  <Icon name="i-file" />
                 </span>
                 <div class="min-w-0 flex-1">
                   <div
@@ -183,11 +183,11 @@ function formatTime(ts: number) {
                   aria-label="删除"
                   @click.stop="emit('remove', d.id)"
                 >
-                  <Icon name="i-trash" class="h-3.5 w-3.5" />
+                  <Icon name="i-trash" size="h-3.5 w-3.5" />
                 </button>
               </div>
               <div v-if="!sortedDocs.length" class="py-10 text-center">
-                <Icon name="i-file" class="mx-auto mb-2 h-8 w-8 text-gray-200" />
+                <Icon name="i-file" size="h-8 w-8" class="mx-auto mb-2 text-gray-200" />
                 <div class="text-xs text-gray-400">还没有导图，点击左上角「+」新建</div>
               </div>
             </div>

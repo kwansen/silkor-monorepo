@@ -317,6 +317,12 @@ importers:
       '@astrojs/vue':
         specifier: ^7.1.7
         version: 7.1.7(astro@7.5.2(jiti@2.7.0)(yaml@2.9.1))(jiti@2.7.0)(vue@3.5.48(typescript@7.1.2))(yaml@2.9.1)
+      '@comark/vue':
+        specifier: ^0.10.1
+        version: 0.10.1(vue@3.5.48(typescript@7.1.2))
+      '@silkor/web-ui':
+        specifier: workspace:*
+        version: link:../../shared/web-ui
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.4(jiti@2.7.0)(yaml@2.9.1))
@@ -362,6 +368,9 @@ importers:
       '@silkor/preset':
         specifier: workspace:*
         version: link:../../engine/preset
+      '@silkor/web-ui':
+        specifier: workspace:*
+        version: link:../../shared/web-ui
       astro:
         specifier: ^7.5.2
         version: 7.5.2(jiti@2.7.0)(yaml@2.9.1)
@@ -387,6 +396,24 @@ importers:
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
+
+  shared/web-ui:
+    dependencies:
+      '@comark/vue':
+        specifier: ^0.10.1
+        version: 0.10.1(vue@3.5.48(typescript@7.1.2))
+      comark:
+        specifier: ^0.10.1
+        version: 0.10.1
+      overlayscrollbars:
+        specifier: ^2.17.1
+        version: 2.17.1
+      overlayscrollbars-vue:
+        specifier: ^0.5.10
+        version: 0.5.10(overlayscrollbars@2.17.1)(vue@3.5.48(typescript@7.1.2))
+      vue:
+        specifier: ^3.5.48
+        version: 3.5.48(typescript@7.1.2)
 
 packages:
 

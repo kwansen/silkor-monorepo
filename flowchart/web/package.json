@@ -13,6 +13,8 @@
   },
   "dependencies": {
     "@astrojs/vue": "^7.1.7",
+    "@comark/vue": "^0.10.1",
+    "@silkor/web-ui": "workspace:*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
     "comark": "^0.10.1",

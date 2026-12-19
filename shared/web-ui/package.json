@@ -1,0 +1,24 @@
+{
+  "name": "@silkor/web-ui",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./ai": "./src/ai.ts",
+    "./ai-sidebar": "./src/AISidebar.vue",
+    "./icon": "./src/Icon.vue",
+    "./markdown": "./src/markdown.ts",
+    "./toolbar": "./src/Toolbar.vue",
+    "./toolbar-types": "./src/toolbar.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@comark/vue": "^0.10.1",
+    "comark": "^0.10.1",
+    "overlayscrollbars": "^2.17.1",
+    "overlayscrollbars-vue": "^0.5.10"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.48"
+  }
+}

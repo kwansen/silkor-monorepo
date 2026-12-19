@@ -1,5 +1,7 @@
 <script setup lang="ts">
-// 线性图标统一走 IconSprites 提供的 symbol，保持与工具条同一套描边尺度
+// flowchart 的图标沿用统一描边尺度与默认尺寸；公共 svg 实现在 @silkor/web-ui/icon。
+import SharedIcon from "@silkor/web-ui/icon";
+
 withDefaults(
   defineProps<{ name: string; size?: string; stroke?: string }>(),
   { size: "h-4 w-4", stroke: "stroke-[1.5]" },
@@ -7,14 +9,5 @@ withDefaults(
 </script>
 
 <template>
-  <svg
-    :class="[
-      'shrink-0 fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round]',
-      stroke,
-      size,
-    ]"
-    aria-hidden="true"
-  >
-    <use :href="`#${name}`" />
-  </svg>
+  <SharedIcon :name="name" :size="size" :stroke="stroke" />
 </template>
