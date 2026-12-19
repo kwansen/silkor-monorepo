@@ -1,0 +1,45 @@
+﻿{
+  "name": "@silkor/plugin-text-editor",
+  "version": "1.0.0",
+  "description": "silkor 官方文本编辑插件：画布内文本编辑会话与 IME 支持",
+  "keywords": [
+    "canvas",
+    "text-editor",
+    "ime",
+    "whiteboard",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwansen/silkor.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@silkor/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@silkor/core": "workspace:*",
+    "typescript": "~6.0.2"
+  }
+}

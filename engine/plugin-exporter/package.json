@@ -1,0 +1,45 @@
+﻿{
+  "name": "@silkor/plugin-exporter",
+  "version": "1.0.0",
+  "description": "silkor 官方导出插件：画布内容导出（图片等格式）",
+  "keywords": [
+    "canvas",
+    "export",
+    "image",
+    "whiteboard",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwansen/silkor.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@silkor/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@silkor/core": "workspace:*",
+    "typescript": "~6.0.2"
+  }
+}

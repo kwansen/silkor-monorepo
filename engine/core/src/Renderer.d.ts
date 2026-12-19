@@ -1,0 +1,33 @@
+import type { Node } from "./Node.js";
+import type { Camera } from "./Camera.js";
+export declare class Renderer {
+    camera: Camera;
+    ctx: CanvasRenderingContext2D | null;
+    canvas: HTMLCanvasElement;
+    width: number;
+    height: number;
+    sky: HTMLCanvasElement | null;
+    private skyCtx;
+    snapshotEnabled: boolean;
+    snapshotMargin: number;
+    maxSnapshotUpscale: number;
+    sharpenUpscale: number;
+    constructor(canvas: HTMLCanvasElement, camera: Camera);
+    resize(): void;
+    mountSky(): void;
+    private syncSkyGeometry;
+    render(scene: Node[], overlays?: Node[]): void;
+    renderFromCache(scene: Node[], overlays?: Node[]): void;
+    private renderDirect;
+    renderSky(overlays: Node[]): boolean;
+    private drawOverlays;
+    private snapshot;
+    private sctx;
+    private cache;
+    onRebaseNeeded: ((scene: Node[], overlays: Node[]) => void) | null;
+    private rebaseScheduled;
+    private requestRebase;
+    private ensureSnapshot;
+    private presentFromCache;
+    private renderNodes;
+}

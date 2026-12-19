@@ -1,0 +1,25 @@
+{
+  // 继承仓库根目录的公共 TS 配置（严格模式、sourceMap、生成 .d.ts 等）
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // 源码根目录：编译时的相对路径都以 src 为基准
+    "rootDir": "src",
+    // 输出目录：编译后的 js / d.ts / map 都放到 dist
+    "outDir": "dist",
+    // 输出 ES Module 语法（与 package.json 的 "type": "module" 对应）
+    "module": "esnext",
+    // 按打包器（Vite/Astro）的规则解析模块，允许 import 时省略 .js 后缀
+    "moduleResolution": "bundler",
+    // 跳过类型检查：引擎包还没产出 dist，直接映射源码会带出跨包类型错误
+    "noCheck": true,
+    // 路径映射：把工作区包名指向源码，不必先编译 engine 包就能解析
+    "paths": {
+      // 画布内核：App、Node、各种能力契约来自 engine/core 源码
+      "@silkor/core": ["../../engine/core/src/index.ts"],
+      // 官方插件预设：FlowChart 默认装配的插件集合来自 engine/preset 源码
+      "@silkor/preset": ["../../engine/preset/src/index.ts"]
+    }
+  },
+  // 只把 src 目录下的 .ts 文件纳入编译（tests 不参与构建）
+  "include": ["src"]
+}

@@ -1,0 +1,45 @@
+﻿{
+  "name": "@silkor/plugin-history",
+  "version": "1.0.0",
+  "description": "silkor 官方历史插件：画布操作的撤销与重做",
+  "keywords": [
+    "canvas",
+    "history",
+    "undo-redo",
+    "whiteboard",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwansen/silkor.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@silkor/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@silkor/core": "workspace:*",
+    "typescript": "~6.0.2"
+  }
+}

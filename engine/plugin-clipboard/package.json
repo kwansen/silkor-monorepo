@@ -1,0 +1,45 @@
+﻿{
+  "name": "@silkor/plugin-clipboard",
+  "version": "1.0.0",
+  "description": "silkor 官方剪贴板插件：画布内节点的复制、剪切与粘贴",
+  "keywords": [
+    "canvas",
+    "clipboard",
+    "copy-paste",
+    "whiteboard",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwansen/silkor.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "peerDependencies": {
+    "@silkor/core": "^1.0.0"
+  },
+  "devDependencies": {
+    "@silkor/core": "workspace:*",
+    "typescript": "~6.0.2"
+  }
+}

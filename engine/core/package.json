@@ -1,0 +1,43 @@
+﻿{
+  "name": "@silkor/core",
+  "version": "1.0.0",
+  "description": "silkor 画布内核：场景树、相机、渲染调度、插件生命周期与能力契约",
+  "keywords": [
+    "canvas",
+    "graphics",
+    "scene-graph",
+    "whiteboard",
+    "plugin-system",
+    "typescript"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kwansen/silkor.git"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

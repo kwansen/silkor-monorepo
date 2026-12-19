@@ -1,0 +1,6 @@
+{
+  // 仓库根配置：保留为编辑器入口，不编译任何文件。
+  // 所有共享编译选项集中在 tsconfig.base.json，各子包直接继承它。
+  "extends": "./tsconfig.base.json",
+  "files": []
+}
