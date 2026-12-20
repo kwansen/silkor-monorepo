@@ -1,5 +1,13 @@
 # @silkor/plugin-exporter
 
+## 0.1.2
+
+### Patch Changes
+
+- 1
+- Updated dependencies
+  - @silkor/core@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes

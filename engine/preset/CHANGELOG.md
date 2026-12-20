@@ -1,5 +1,21 @@
 # @silkor/preset
 
+## 0.1.2
+
+### Patch Changes
+
+- 1
+- Updated dependencies
+  - @silkor/core@0.1.2
+  - @silkor/plugin-clipboard@0.1.2
+  - @silkor/plugin-command@0.1.2
+  - @silkor/plugin-exporter@0.1.2
+  - @silkor/plugin-history@0.1.2
+  - @silkor/plugin-interaction@0.1.2
+  - @silkor/plugin-selection@0.1.2
+  - @silkor/plugin-text-editor@0.1.2
+  - @silkor/plugin-viewport@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
