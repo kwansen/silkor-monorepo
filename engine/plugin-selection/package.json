@@ -1,6 +1,6 @@
 {
   "name": "@silkor/plugin-selection",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "silkor 官方选择插件：点选、框选与多选能力",
   "keywords": [
     "canvas",
@@ -36,7 +36,7 @@
     "build": "tsc -p tsconfig.json"
   },
   "peerDependencies": {
-    "@silkor/core": "^0.1.3"
+    "@silkor/core": "^0.1.4"
   },
   "devDependencies": {
     "@silkor/core": "workspace:*",

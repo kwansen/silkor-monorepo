@@ -1,6 +1,6 @@
 {
   "name": "@silkor/preset",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "silkor 官方插件预设：一键装配全部官方能力插件，官方插件清单的单一事实来源",
   "keywords": [
     "canvas",
@@ -49,14 +49,14 @@
     "@silkor/plugin-viewport": "workspace:*"
   },
   "peerDependencies": {
-    "@silkor/core": "^0.1.3",
-    "@silkor/plugin-clipboard": "^0.1.3",
-    "@silkor/plugin-command": "^0.1.3",
-    "@silkor/plugin-exporter": "^0.1.3",
-    "@silkor/plugin-history": "^0.1.3",
-    "@silkor/plugin-interaction": "^0.1.3",
-    "@silkor/plugin-selection": "^0.1.3",
-    "@silkor/plugin-text-editor": "^0.1.3",
-    "@silkor/plugin-viewport": "^0.1.3"
+    "@silkor/core": "^0.1.4",
+    "@silkor/plugin-clipboard": "^0.1.4",
+    "@silkor/plugin-command": "^0.1.4",
+    "@silkor/plugin-exporter": "^0.1.4",
+    "@silkor/plugin-history": "^0.1.4",
+    "@silkor/plugin-interaction": "^0.1.4",
+    "@silkor/plugin-selection": "^0.1.4",
+    "@silkor/plugin-text-editor": "^0.1.4",
+    "@silkor/plugin-viewport": "^0.1.4"
   }
 }
