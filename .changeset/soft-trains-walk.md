@@ -9,8 +9,8 @@
 "@silkor/plugin-text-editor": patch
 "@silkor/plugin-viewport": patch
 "@silkor/preset": patch
-silkio-flowchart: patch
-silkio-mindmap: patch
+"@silkio/flowchart": patch
+"@silkio/mindmap": patch
 ---
 
-aa
+修改包的名字
