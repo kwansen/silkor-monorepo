@@ -32,3 +32,12 @@ pnpm -r build                                 # 构建全部有 build 脚本的�
 pnpm --filter ./mindmap/web dev               # 启动思维导图前端（Astro）
 pnpm --filter ./flowchart/web dev             # 启动流程图前端（Astro）
 ```
+
+## 部署
+
+两个 web 的 `build` 会先按依赖顺序构建 workspace 依赖，再执行 Astro 构建，因此 EdgeOne 等平台可直接使用下面的命令，无需先手动构建 engine 或 lib：
+
+```sh
+pnpm --filter ./mindmap/web build     # 产物：mindmap/web/dist
+pnpm --filter ./flowchart/web build   # 产物：flowchart/web/dist
+```

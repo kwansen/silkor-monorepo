@@ -23,9 +23,11 @@ pnpm --filter ./flowchart/web dev      # 从仓库根运行
 其他命令：
 
 ```sh
-pnpm --filter ./flowchart/web build    # 构建到 dist/
+pnpm --filter ./flowchart/web build    # 构建依赖后输出到 dist/
 pnpm --filter ./flowchart/web preview  # 本地预览构建产物
 ```
+
+该命令会先构建 `silkio-flowchart` 及其 workspace 依赖，再执行 Astro 构建，可直接用于 EdgeOne 等平台的构建命令。
 
 > 两个 web 包的 `name` 相同（都是 `web`），从仓库根执行时按目录路径 `--filter ./flowchart/web` 选择，避免命中另一个应用。
 
