@@ -1,5 +1,14 @@
 # @silkio/flowchart
 
+## 0.1.6
+
+### Patch Changes
+
+- 1
+- Updated dependencies
+  - @silkor/core@0.1.6
+  - @silkor/preset@0.1.6
+
 ## 0.1.5
 
 ### Patch Changes
