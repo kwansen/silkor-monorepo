@@ -166,6 +166,12 @@ export interface AIFlowSelectionOp {
   op: "selection";
 }
 
+// 纯文本回答：无需改图时直接把 text 并入本次 run 的 answer
+export interface AIFlowAnswerOp {
+  op: "answer";
+  text: string;
+}
+
 export type AIFlowOp =
   | AIFlowRenderOp
   | AIFlowCreateNodeOp
@@ -177,6 +183,7 @@ export type AIFlowOp =
   | AIFlowStyleOp
   | AIFlowLayoutOp
   | AIFlowSelectionOp
+  | AIFlowAnswerOp
   | AIFlowUndoOp
   | AIFlowRedoOp
   | AIFlowHistoryOp;
@@ -499,7 +506,9 @@ export function normalizeAIFlowOps(raw: unknown): AIFlowOp[] {
     if (v.nodes.length > 50_000 || (v.edges?.length ?? 0) > 50_000) throw new Error(`AI render 图超出节点或连线限制${no}`);
     for (const n of v.nodes) {
       if (!isObj(n)) throw new Error(`AI render 节点格式非法${no}`);
-      keys(n, ["id", "shape", "role", "text"], no);
+      // 放行几何字段：模型常顺手带上 x/y/width/height，布局器会重算，
+      // normalizeAIFlowGraph 统一剥离，不影响结果
+      keys(n, ["id", "shape", "role", "text", "x", "y", "width", "height"], no);
       if (n.text !== undefined && typeof n.text !== "string") throw new Error(`AI render 节点 text 非法${no}`);
       if (n.id !== undefined && typeof n.id !== "string") throw new Error(`AI render 节点 id 非法${no}`);
     }
@@ -524,6 +533,13 @@ export function normalizeAIFlowOps(raw: unknown): AIFlowOp[] {
     if (op.op === "selection") {
       keys(op, ["op"], no);
       return { op: "selection" };
+    }
+    if (op.op === "answer") {
+      keys(op, ["op", "text"], no);
+      if (typeof op.text !== "string" || !op.text.trim()) {
+        throw new Error(`AI answer 操作缺少 text${no}`);
+      }
+      return { op: "answer", text: op.text };
     }
     if (op.op === "layout") {
       keys(op, ["op"], no);

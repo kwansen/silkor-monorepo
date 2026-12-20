@@ -38,14 +38,17 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
   }
 
   // 浏览器直连要求服务端允许 CORS，否则需经本地代理转发
-  const fetchMessage = async (prompt: string): Promise<string> => {
+  const fetchMessage = async (
+    prompt: string,
+    history: Array<{ role: "user" | "assistant"; content: string }>,
+  ): Promise<string> => {
     const { baseURL, apiKey, model, format } = config.value;
     if (!baseURL || !apiKey || !model) {
       throw new Error("请先点击侧边栏齿轮配置 AI 服务");
     }
     return format === "anthropic"
-      ? fetchAnthropicStream({ baseURL, apiKey, model }, prompt)
-      : fetchOpenAIStream({ baseURL, apiKey, model }, prompt);
+      ? fetchAnthropicStream({ baseURL, apiKey, model }, prompt, history)
+      : fetchOpenAIStream({ baseURL, apiKey, model }, prompt, history);
   };
 
   // OpenAI Chat Completions 兼容格式（默认）：SSE 解析 choices[0].delta，
@@ -53,6 +56,7 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
   async function fetchOpenAIStream(
     cfg: { baseURL: string; apiKey: string; model: string },
     prompt: string,
+    history: Array<{ role: "user" | "assistant"; content: string }>,
   ): Promise<string> {
     const ac = new AbortController();
     abort = ac;
@@ -65,7 +69,7 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
       signal: ac.signal,
       body: JSON.stringify({
         model: cfg.model,
-        messages: [{ role: "user", content: prompt }],
+        messages: [...history, { role: "user", content: prompt }],
         temperature: 0.3,
         stream: true,
       }),
@@ -152,6 +156,7 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
   async function fetchAnthropicStream(
     cfg: { baseURL: string; apiKey: string; model: string },
     prompt: string,
+    history: Array<{ role: "user" | "assistant"; content: string }>,
   ): Promise<string> {
     const ac = new AbortController();
     abort = ac;
@@ -168,7 +173,7 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
         model: cfg.model,
         max_tokens: 8192,
         temperature: 0.3,
-        messages: [{ role: "user", content: prompt }],
+        messages: [...history, { role: "user", content: prompt }],
         stream: true,
       }),
     });
@@ -257,8 +262,25 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
     busy.value = true;
     pending.value = { reasoning: "", content: "" };
     try {
+      // 历史上下文：只回传 user 指令与 assistant 文本回答；error 消息与操作
+      // JSON（编辑类输出的 ops，已由 apply 执行）不进入对话流
+      const history = messages.value
+        .filter(
+          (m) =>
+            (m.role === "user" || m.role === "assistant") &&
+            !!m.text.trim() &&
+            !(m.role === "assistant" && isOpsStream(m.text)),
+        )
+        .map((m) => ({
+          role: m.role as "user" | "assistant",
+          content: m.text,
+        }));
+      const selectedRefs = flowchart.getSelectedNodeRefs();
+      const selectionContext = selectedRefs.length
+        ? `当前选中节点：${selectedRefs.map((n) => `「${n.text}」（id: ${n.id}）`).join("、")}\n`
+        : "当前未选中节点\n";
       const input = await fetchMessage(
-        `用户需求：${text}\n当前流程图：${JSON.stringify(flowchart.toJSON())}\n` +
+        `用户需求：${text}\n当前流程图：${JSON.stringify(flowchart.toJSON())}\n${selectionContext}` +
           '仅输出结构化参数 {"ops":[...]}，不输出 markdown。ops 内每项只允许：\n' +
           '- {"op":"render","graph":{"nodes":[{"id":"a","text":"开始"}],"edges":[{"from":"a","to":"b"}]}}（生成/重构整图）\n' +
           '- {"op":"createNode","ref":"节点id或文字","dir":"top|right|bottom|left","text":"新节点文字","shape":可选}\n' +
@@ -266,19 +288,41 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
           '- {"op":"replaceShape","ref":"...","shape":"rect|diamond|ellipse|parallelogram|hexagon|database"}\n' +
           '- {"op":"setNodeText","ref":"...","text":"新文字"}\n' +
           '- {"op":"style","ref":"...","style":{"fill":"#fef3c7","stroke":"#f59e0b"}}（节点外观，属性可选 fill/stroke/lineWidth/color/fontSize/fontFamily）\n' +
-          '- {"op":"removeNode","ref":"..."}\n' +
+          '- {"op":"removeNode","ref":"..."}（用户说"选中的节点"时用上面「当前选中节点」的 id 或文字作 ref）\n' +
           '- {"op":"removeEdge","ref":"连线id或{"from":"a","to":"b"}"}\n' +
           '- {"op":"layout"}（整图重排为程序布局）\n' +
+          '- {"op":"undo"}（撤销最近一次变更，可连用多次）\n' +
+          '- {"op":"redo"}（重做最近一次被撤销的变更）\n' +
           '- {"op":"selection"}（只读：返回当前选中节点）\n' +
           '- {"op":"history"}（只读：返回历史操作记录）\n' +
           '- {"op":"answer","text":"回答内容"}（无需改图时的回答）\n' +
           '编辑类操作不能与 undo/redo 混用；增量操作不能与 render/layout 混用。',
+        history,
       );
       if (gen !== generation) return;
-      let raw: unknown;
-      try {
-        raw = JSON.parse(input);
-      } catch {
+      // 控制台留存模型原始输出：apply 校验报错（如"包含不支持的字段"）时，
+      // 可对照这里看到 AI 实际返回了什么 ops
+      console.info("[ai] 模型原始输出", input);
+      // 宽容解析：模型偶尔会把 JSON 包进 ```json 围栏或前后加说明文字，
+      // 依次尝试 整体解析 → 围栏内解析 → 首个 { 到末个 } 的子串解析
+      const extractJson = (text: string): unknown => {
+        const attempts = [text];
+        const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fence?.[1]) attempts.push(fence[1]);
+        const start = text.indexOf("{");
+        const end = text.lastIndexOf("}");
+        if (start >= 0 && end > start) attempts.push(text.slice(start, end + 1));
+        for (const t of attempts) {
+          try {
+            return JSON.parse(t);
+          } catch {
+            // 尝试下一种提取方式
+          }
+        }
+        return undefined;
+      };
+      const raw = extractJson(input);
+      if (raw === undefined) {
         append({ role: "error", text: "演示助手需要结构化 JSON 操作" });
         return;
       }
@@ -311,6 +355,8 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
           reasoning,
         });
       } else {
+        // 侧边栏只展示 message，完整错误（堆栈 + 上下文）落控制台便于排查
+        console.error("[ai] 执行失败", e);
         append({
           role: "error",
           text: e instanceof Error ? e.message : String(e),
