@@ -1192,13 +1192,17 @@ export class FlowChart {
             text: op.text,
           });
           if (ok) applied++;
+          const refDesc =
+            typeof op.ref === "string"
+              ? op.ref
+              : `${op.ref.from} → ${op.ref.to}`;
           steps.push({
             op,
             label: ok
               ? op.text !== undefined
-                ? `更新「${op.ref.from} → ${op.ref.to}」这条连线的首尾与标签`
-                : `更新「${op.ref.from} → ${op.ref.to}」这条连线的首尾`
-              : `未找到「${op.ref.from} → ${op.ref.to}」这条连线或画布正忙，已跳过`,
+                ? `更新连线「${refDesc}」的首尾与标签`
+                : `更新连线「${refDesc}」的首尾`
+              : `未找到连线「${refDesc}」或画布正忙，已跳过`,
             status: ok ? "applied" : "skipped",
           });
         } else if (op.op === "replaceShape") {
@@ -1539,6 +1543,19 @@ export class FlowChart {
   // 只返回节点（removeNode 等只处理节点），选中连线时为空。
   getSelectedNodeRefs(): { id: string; text: string }[] {
     return selShapesOf(this.sel).map((s) => ({ id: String(s.id), text: s.text.text }));
+  }
+
+  // 当前选中的连线列表：供 AI 提示词注入"选中的连线"引用（连线 id + 两端节点
+  // id + 分支标签）。选中节点或无选中时为空
+  getSelectedEdgeRefs(): { id: string; from: string; to: string; text: string }[] {
+    return this.sel.items
+      .filter((s): s is FlowEdge => s instanceof FlowEdge)
+      .map((e) => ({
+        id: String(e.id),
+        from: String(e.fromNode.id),
+        to: String(e.toNode.id),
+        text: e.text.text,
+      }));
   }
 
   // 订阅选中变化（参数为"当前是否选中了形状"，注册时先回调一次当前值），

@@ -276,63 +276,99 @@ export function useFlowChartAI(getFlowChart: () => FlowChart | null) {
           content: m.text,
         }));
       const selectedRefs = flowchart.getSelectedNodeRefs();
-      const selectionContext = selectedRefs.length
-        ? `当前选中节点：${selectedRefs.map((n) => `「${n.text}」（id: ${n.id}）`).join("、")}\n`
-        : "当前未选中节点\n";
-      const input = await fetchMessage(
+      const selectedEdges = flowchart.getSelectedEdgeRefs();
+      const selectionContext = [
+        selectedRefs.length
+          ? `当前选中节点：${selectedRefs.map((n) => `「${n.text}」（id: ${n.id}）`).join("、")}`
+          : "当前未选中节点",
+        selectedEdges.length
+          ? `当前选中连线：${selectedEdges
+              .map((e) => {
+                const ends = `从 ${e.from} 到 ${e.to}`;
+                return e.text ? `「${ends}，标签「${e.text}」」（id: ${e.id}）` : `「${ends}」（id: ${e.id}）`;
+              })
+              .join("、")}`
+          : "当前未选中连线",
+      ].join("\n");
+      const basePrompt =
         `用户需求：${text}\n当前流程图：${JSON.stringify(flowchart.toJSON())}\n${selectionContext}` +
-          '仅输出结构化参数 {"ops":[...]}，不输出 markdown。ops 内每项只允许：\n' +
-          '- {"op":"render","graph":{"nodes":[{"id":"a","text":"开始"}],"edges":[{"from":"a","to":"b"}]}}（生成/重构整图）\n' +
-          '- {"op":"createNode","ref":"节点id或文字","dir":"top|right|bottom|left","text":"新节点文字","shape":可选}\n' +
-          '- {"op":"updateEdge","ref":{"from":"a","to":"b","text":可选},"from":可选,"to":可选,"text":"新标签"}\n' +
-          '- {"op":"replaceShape","ref":"...","shape":"rect|diamond|ellipse|parallelogram|hexagon|database"}\n' +
-          '- {"op":"setNodeText","ref":"...","text":"新文字"}\n' +
-          '- {"op":"style","ref":"...","style":{"fill":"#fef3c7","stroke":"#f59e0b"}}（节点外观，属性可选 fill/stroke/lineWidth/color/fontSize/fontFamily）\n' +
-          '- {"op":"removeNode","ref":"..."}（用户说"选中的节点"时用上面「当前选中节点」的 id 或文字作 ref）\n' +
-          '- {"op":"removeEdge","ref":"连线id或{"from":"a","to":"b"}"}\n' +
-          '- {"op":"layout"}（整图重排为程序布局）\n' +
-          '- {"op":"undo"}（撤销最近一次变更，可连用多次）\n' +
-          '- {"op":"redo"}（重做最近一次被撤销的变更）\n' +
-          '- {"op":"selection"}（只读：返回当前选中节点）\n' +
-          '- {"op":"history"}（只读：返回历史操作记录）\n' +
-          '- {"op":"answer","text":"回答内容"}（无需改图时的回答）\n' +
-          '编辑类操作不能与 undo/redo 混用；增量操作不能与 render/layout 混用。',
-        history,
-      );
-      if (gen !== generation) return;
-      // 控制台留存模型原始输出：apply 校验报错（如"包含不支持的字段"）时，
-      // 可对照这里看到 AI 实际返回了什么 ops
-      console.info("[ai] 模型原始输出", input);
+        '仅输出结构化参数 {"ops":[...]}，不输出 markdown。ops 内每项只允许：\n' +
+        '- {"op":"render","graph":{"nodes":[{"id":"a","text":"开始"}],"edges":[{"from":"a","to":"b"}]}}（生成/重构整图）\n' +
+        '- {"op":"createNode","ref":"节点id或文字","dir":"top|right|bottom|left","text":"新节点文字","shape":可选}\n' +
+        '- {"op":"updateEdge","ref":"连线id或{"from":"a","to":"b","text":可选}","from":可选,"to":可选,"text":"新标签"}\n' +
+        '- {"op":"replaceShape","ref":"...","shape":"rect|diamond|ellipse|parallelogram|hexagon|database"}\n' +
+        '- {"op":"setNodeText","ref":"...","text":"新文字"}\n' +
+        '- {"op":"style","ref":"...","style":{"fill":"#fef3c7","stroke":"#f59e0b"}}（节点外观，属性可选 fill/stroke/lineWidth/color/fontSize/fontFamily）\n' +
+        '- {"op":"removeNode","ref":"..."}（用户说"选中的节点"时用上面「当前选中节点」的 id 或文字作 ref）\n' +
+        '- {"op":"removeEdge","ref":"连线id或{"from":"a","to":"b"}"}（用户说"选中的连线"时可用上面「当前选中连线」的信息定位）\n' +
+        '- {"op":"layout"}（整图重排为程序布局）\n' +
+        '- {"op":"undo"}（撤销最近一次变更，可连用多次）\n' +
+        '- {"op":"redo"}（重做最近一次被撤销的变更）\n' +
+        '- {"op":"selection"}（只读：返回当前选中的节点/连线）\n' +
+        '- {"op":"history"}（只读：返回历史操作记录）\n' +
+        '- {"op":"answer","text":"回答内容"}（无需改图时的回答）\n' +
+        '编辑类操作不能与 undo/redo 混用；增量操作不能与 render/layout 混用。';
+      // 自愈循环：输出解析失败 / apply 校验或执行报错时，把错误回传给模型再修一轮，
+      // 最多 MAX_REPAIR_ROUNDS 轮；轮次进度实时写进进行中消息
+      const MAX_REPAIR_ROUNDS = 3;
       // 宽容解析：模型偶尔会把 JSON 包进 ```json 围栏或前后加说明文字，
       // 依次尝试 整体解析 → 围栏内解析 → 首个 { 到末个 } 的子串解析
-      const extractJson = (text: string): unknown => {
-        const attempts = [text];
-        const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
+      const extractJson = (t: string): unknown => {
+        const attempts = [t];
+        const fence = t.match(/```(?:json)?\s*([\s\S]*?)```/i);
         if (fence?.[1]) attempts.push(fence[1]);
-        const start = text.indexOf("{");
-        const end = text.lastIndexOf("}");
-        if (start >= 0 && end > start) attempts.push(text.slice(start, end + 1));
-        for (const t of attempts) {
+        const start = t.indexOf("{");
+        const end = t.lastIndexOf("}");
+        if (start >= 0 && end > start) attempts.push(t.slice(start, end + 1));
+        for (const attempt of attempts) {
           try {
-            return JSON.parse(t);
+            return JSON.parse(attempt);
           } catch {
             // 尝试下一种提取方式
           }
         }
         return undefined;
       };
-      const raw = extractJson(input);
-      if (raw === undefined) {
-        append({ role: "error", text: "演示助手需要结构化 JSON 操作" });
-        return;
+      const convo = [...history];
+      let result: Awaited<ReturnType<FlowChart["apply"]>> | null = null;
+      for (let round = 0; ; round++) {
+        const input = await fetchMessage(round === 0 ? basePrompt : "按上述修正要求重新输出。", convo);
+        if (gen !== generation) return;
+        // 控制台留存模型原始输出：apply 校验报错（如"包含不支持的字段"）时，
+        // 可对照这里看到 AI 实际返回了什么 ops
+        console.info("[ai] 模型原始输出", input);
+        const raw = extractJson(input);
+        const ops = (raw as { ops?: unknown } | undefined)?.ops;
+        const parseProblem =
+          raw === undefined
+            ? '你的输出无法解析为 JSON。只输出 {"ops":[...]}，不要 markdown 或说明文字。'
+            : !Array.isArray(ops)
+              ? '输出缺少 ops 数组。只输出 {"ops":[...]}。'
+              : "";
+        convo.push({ role: "assistant", content: input });
+        if (!parseProblem) {
+          try {
+            result = await flowchart.apply(ops as AIFlowOp[]);
+            break;
+          } catch (e) {
+            if (round >= MAX_REPAIR_ROUNDS || gen !== generation) throw e;
+            const msg = e instanceof Error ? e.message : String(e);
+            if (pending.value) pending.value.content = `第 ${round + 1} 轮修正：${msg}`;
+            convo.push({
+              role: "user",
+              content: `上一次输出的操作执行失败：${msg}。请修正 ops 后重新输出完整的 {"ops":[...]}，只输出 JSON。`,
+            });
+          }
+        } else {
+          if (round >= MAX_REPAIR_ROUNDS || gen !== generation) {
+            append({ role: "error", text: "演示助手需要结构化 JSON 操作" });
+            return;
+          }
+          if (pending.value) pending.value.content = `第 ${round + 1} 轮修正：输出格式`;
+          convo.push({ role: "user", content: parseProblem });
+        }
       }
-      const ops = (raw as { ops?: unknown })?.ops;
-      if (!Array.isArray(ops)) {
-        append({ role: "error", text: "演示助手需要 ops 数组" });
-        return;
-      }
-      const result = await flowchart.apply(ops as AIFlowOp[]);
-      if (gen !== generation) return;
+      if (gen !== generation || !result) return;
       const reasoning = pending.value?.reasoning || undefined;
       pending.value = null;
       append({

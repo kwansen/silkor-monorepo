@@ -78,13 +78,13 @@ export interface AIFlowCreateNodeOp {
   text?: string;
 }
 
-// 更新一条边的首尾/端口/分支标签：ref 定位当前连线（两端节点 id + 可选分支
-// 标签），from/to 为重接后的端点节点（省略保持），fromDir/toDir 为重接后的
+// 更新一条边的首尾/端口/分支标签：ref 定位当前连线（连线 id 或两端节点 id +
+// 可选分支标签，同对节点多条分支边用标签区分），from/to 为重接后的端点节点（省略保持），fromDir/toDir 为重接后的
 // 端口方向（省略按最终拓扑自动选边），text 为新的分支标签（空字符串清除，
 // 省略保持）。复用门面 updateEdge，不重排整张图
 export interface AIFlowUpdateEdgeOp {
   op: "updateEdge";
-  ref: { from: string; to: string; text?: string };
+  ref: string | { from: string; to: string; text?: string };
   from?: string;
   to?: string;
   fromDir?: PortDir;
@@ -652,16 +652,24 @@ export function normalizeAIFlowOps(raw: unknown): AIFlowOp[] {
     }
     if (op.op === "updateEdge") {
       keys(op, ["op", "ref", "from", "to", "fromDir", "toDir", "text"], no);
-      if (!isObj(op.ref)) throw new Error(`AI updateEdge 操作缺少 ref${no}`);
-      keys(op.ref, ["from", "to", "text"], no);
-      const r = op.ref as Record<string, unknown> | null;
+      // ref 为连线 id（字符串）或 { from, to, text? } 语义定位（与 removeEdge
+      // 的 ref 校验语义一致：对象形式下 from/to 必填非空字符串）
+      if (typeof op.ref === "string") {
+        if (!op.ref.trim()) throw new Error(`AI updateEdge 操作缺少 ref${no}`);
+      } else if (!isObj(op.ref)) {
+        throw new Error(`AI updateEdge 操作缺少 ref${no}`);
+      }
+      const r = isObj(op.ref) ? op.ref : null;
       const str = (v: unknown): string | undefined =>
         typeof v === "string" && v.trim() ? v.trim() : undefined;
+      // 字符串 ref = 连线 id，原样透传；对象 ref = 两端语义定位
+      const refId = typeof op.ref === "string" ? op.ref.trim() : undefined;
       const refFrom = str(r?.from);
       const refTo = str(r?.to);
-      if (!refFrom || !refTo) {
+      if (!refId && (!refFrom || !refTo)) {
         throw new Error(`AI updateEdge 操作缺少 ref.from / ref.to${no}`);
       }
+      if (r) keys(r, ["from", "to", "text"], no);
       const dirOf = (v: unknown, field: string): PortDir | undefined => {
         if (v === undefined) return undefined;
         const d = typeof v === "string" ? v.toLowerCase() : "";
@@ -686,7 +694,7 @@ export function normalizeAIFlowOps(raw: unknown): AIFlowOp[] {
       }
       return {
         op: "updateEdge",
-        ref: { from: refFrom, to: refTo, ...(refText ? { text: refText } : {}) },
+        ref: refId ?? { from: refFrom!, to: refTo!, ...(refText ? { text: refText } : {}) },
         ...(nextFrom ? { from: nextFrom } : {}),
         ...(nextTo ? { to: nextTo } : {}),
         ...(nextFromDir ? { fromDir: nextFromDir } : {}),

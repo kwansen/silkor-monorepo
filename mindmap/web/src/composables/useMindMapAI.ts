@@ -529,31 +529,72 @@ export function useMindMapAI(
         return;
       }
       let raw: unknown;
-      try {
-        raw = JSON.parse(result.text);
-      } catch {
-        messages.value.push({ id: replyId, role: "error", text: "演示助手需要结构化 JSON 操作" });
-        return;
+      // 单轮退回路径的自愈循环：解析失败 / apply 校验或执行报错时，把错误回传给
+      // 模型再修一轮（工具循环模式本身已通过 tool_result 自愈，无需处理），最多
+      // MAX_REPAIR_ROUNDS 轮；轮次进度实时写进进行中消息
+      const MAX_REPAIR_ROUNDS = 3;
+      const convo = [...history];
+      let last = result.text;
+      let ops: unknown[] | null = null;
+      for (let round = 0; ; round++) {
+        try {
+          raw = JSON.parse(last);
+        } catch {
+          raw = undefined;
+        }
+        const candidate = (raw as { ops?: unknown } | undefined)?.ops;
+        ops = Array.isArray(candidate) ? candidate : null;
+        if (Array.isArray(ops)) {
+          if (!ops.length) {
+            messages.value.push({ id: replyId, role: "assistant", text: "（无需修改导图）" });
+            return;
+          }
+          try {
+            const r = await mindmap.ai.apply(ops as AIMindMapOp[]);
+            // 等待期间切换/新建了导图：旧文档的回复不落入新对话流
+            if (getDocId() !== sentDocId) return;
+            messages.value.push({
+              id: replyId,
+              role: "assistant",
+              text: r.answer ?? (r.applied ? "" : "（未产生任何操作）"),
+              steps: r.steps.length ? r.steps : undefined,
+              reasoning: pending.value?.reasoning || undefined,
+            });
+            return;
+          } catch (e) {
+            if (round >= MAX_REPAIR_ROUNDS || getDocId() !== sentDocId) throw e;
+            const msg = e instanceof Error ? e.message : String(e);
+            if (pending.value) pending.value.content = `第 ${round + 1} 轮修正：${msg}`;
+            convo.push({ role: "assistant", content: last });
+            const retryPrompt =
+              `上一次输出的操作执行失败：${msg}。请修正 ops 后重新输出完整的 {"ops":[...]}，只输出 JSON。`;
+            const { baseURL, apiKey, model, format } = config.value;
+            last = format === "anthropic"
+              ? await anthropicGenerate({ baseURL, apiKey, model }, retryPrompt, convo)
+              : await openaiGenerate({ baseURL, apiKey, model }, retryPrompt, convo);
+            continue;
+          }
+        }
+        // 解析失败：同样回传自愈，超出轮数上限才报错给用户
+        if (round >= MAX_REPAIR_ROUNDS || getDocId() !== sentDocId) {
+          messages.value.push({ id: replyId, role: "error", text: "演示助手需要结构化 JSON 操作" });
+          return;
+        }
+        if (pending.value) pending.value.content = `第 ${round + 1} 轮修正：输出格式`;
+        convo.push({ role: "assistant", content: last });
+        const { baseURL, apiKey, model, format } = config.value;
+        last = format === "anthropic"
+          ? await anthropicGenerate(
+              { baseURL, apiKey, model },
+              '你的输出无法解析为 JSON。请重新输出完整的 {"ops":[...]}，只输出 JSON，不要 markdown 或说明文字。',
+              convo,
+            )
+          : await openaiGenerate(
+              { baseURL, apiKey, model },
+              '你的输出无法解析为 JSON。请重新输出完整的 {"ops":[...]}，只输出 JSON，不要 markdown 或说明文字。',
+              convo,
+            );
       }
-      const ops = (raw as { ops?: unknown })?.ops;
-      if (!Array.isArray(ops)) {
-        messages.value.push({ id: replyId, role: "error", text: "演示助手需要 ops 数组" });
-        return;
-      }
-      if (!ops.length) {
-        messages.value.push({ id: replyId, role: "assistant", text: "（无需修改导图）" });
-        return;
-      }
-      const r = await mindmap.ai.apply(ops as AIMindMapOp[]);
-      // 等待期间切换/新建了导图：旧文档的回复不落入新对话流
-      if (getDocId() !== sentDocId) return;
-      messages.value.push({
-        id: replyId,
-        role: "assistant",
-        text: r.answer ?? (r.applied ? "" : "（未产生任何操作）"),
-        steps: r.steps.length ? r.steps : undefined,
-        reasoning: pending.value?.reasoning || undefined,
-      });
     } catch (e) {
       if (getDocId() !== sentDocId) return;
       // 用户主动停止：不算错误，保留已流式产生的部分回答（无内容则给提示）
