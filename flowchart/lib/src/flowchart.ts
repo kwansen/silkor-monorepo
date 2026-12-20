@@ -35,7 +35,6 @@ import { createNodeInDirection } from "./quick-create.js";
 import { describeHistoryCommand } from "./ai-report.js";
 import { layoutFlowGraph } from "./auto-layout.js";
 import type { FlowLayoutOptions } from "./auto-layout.js";
-import { ElkAutoLayout } from "./elk-auto-layout.js";
 import { FLOW_AUTO_LAYOUT_CAPABILITY } from "./flow-layout-capability.js";
 import { BuiltinSnap, SNAP_CAPABILITY } from "./snap-capability.js";
 import type { SnapCapability } from "./snap-capability.js";
@@ -149,7 +148,6 @@ export class FlowChart {
       new BuiltinShapes(),
       new BuiltinSnap(),
       new BuiltinEdgeRouter(),
-      new ElkAutoLayout(),
       ...(options.plugins ?? []),
     ];
     for (const p of this.scenePlugins) this.app.use(p);
@@ -977,13 +975,12 @@ export class FlowChart {
   }
 
   // 整图重排（AI layout 操作复用）：语义图不变，丢弃用户手动排版、整体走程序
-  // 布局（与 render 同一条 flowchart.render 原子命令链路，一次 undo 撤销）。
-  // 异步：默认 ELK 布局器需 await；第三方同步能力被 await 亦立即返回。
-  async relayout(options?: FlowLayoutOptions): Promise<void> {
+  // 布局（与 render 同一条 flowchart.render 原子命令链路，一次 undo 撤销）
+  relayout(options?: FlowLayoutOptions): void {
     const graph = toSemanticGraph(this.model.toJSON());
     const custom = this.app.capability(FLOW_AUTO_LAYOUT_CAPABILITY);
     const data = custom
-      ? await custom.layout(graph, options ?? {})
+      ? custom.layout(graph, options ?? {})
       : layoutFlowGraph(graph, options);
     this.setData(data);
   }
@@ -1156,7 +1153,7 @@ export class FlowChart {
           steps.push({ op, label: "读取历史记录", status: "applied" });
         } else if (op.op === "render") {
           resultGraph = op.graph;
-          await this.renderAIGraph(op.graph, options.layout);
+          this.renderAIGraph(op.graph, options.layout);
           applied++;
           steps.push({
             op,
@@ -1266,15 +1263,12 @@ export class FlowChart {
           });
         } else if (op.op === "layout") {
           // 整图重排：语义图不变，丢弃手动排版整体走程序布局
-          await this.relayout(options.layout);
+          this.relayout(options.layout);
           applied++;
           steps.push({ op, label: "整图重排（程序布局）", status: "applied" });
         } else if (op.op === "selection") {
           answers.push(this.selectionReport());
           steps.push({ op, label: "读取选中节点", status: "applied" });
-        } else if (op.op === "answer") {
-          answers.push(op.text);
-          steps.push({ op, label: "文本回答", status: "applied" });
         }
       }
     } finally {
@@ -1297,32 +1291,22 @@ export class FlowChart {
     };
   }
 
-  // 语义图 → 画布数据：两条布局路径按「有无共有节点」分流——
-  // - 已有画布上增删/改属性（有共有节点）：布局器只作为新增节点的锚点参考，
-  //   老节点几何与冻结端口方向由 mergeFlowGeometry 原样保留，手动版式不被打回；
-  //   这条路径用内置同步 DAG 布局即可，无需 ELK（也不会让用户等异步引擎）。
-  // - 全新画布（无共有节点可对位）：走能力键的布局器（官方默认 ELK），拿成熟
-  //   的分层/交叉最小化/正交绕障质量；AI 不接触任何坐标与端口方向。
-  // 第三方可按能力键覆盖布局器。默认不动视口（缩放/平移保持原样）；全新画布
-  // 可显式传 { fit: true } 落定后适应视口。
-  async renderAIGraph(
+  // 语义图 → 画布数据：按能力键允许第三方布局器覆盖官方 DAG 分层布局。
+  // 几何部分合并：已有节点沿用当前坐标/尺寸/端口方向（仅套用形状/文字变更），
+  // 新增节点经锚点平移落进既有版式、新增连线按实际位置自动选边——无论改形状
+  // 还是增删节点，用户手动排好的版式都不会被程序分层布局整体打回。默认不动
+  // 视口（缩放/平移保持原样）；「把一张语义图渲染出来」的全新画布场景（无共有
+  // 节点可对位）可显式传 { fit: true } 落定后适应视口。
+  renderAIGraph(
     graph: AIFlowGraph,
     options?: FlowLayoutOptions,
     viewport?: { fit?: boolean },
-  ): Promise<FlowData> {
-    const current = this.model.toJSON();
-    const currentIds = new Set(current.nodes.map((n) => n.id));
-    const hasShared = graph.nodes.some((n) => n.id && currentIds.has(n.id));
-    let data: FlowData;
-    if (hasShared) {
-      data = layoutFlowGraph(graph, options);
-    } else {
-      const custom = this.app.capability(FLOW_AUTO_LAYOUT_CAPABILITY);
-      data = custom
-        ? await custom.layout(graph, options ?? {})
-        : layoutFlowGraph(graph, options);
-    }
-    const merged = mergeFlowGeometry(current, data);
+  ): FlowData {
+    const custom = this.app.capability(FLOW_AUTO_LAYOUT_CAPABILITY);
+    const data = custom
+      ? custom.layout(graph, options ?? {})
+      : layoutFlowGraph(graph, options);
+    const merged = mergeFlowGeometry(this.model.toJSON(), data);
     this.setData(merged);
     if (viewport?.fit) this.fit();
     return merged;
@@ -1539,6 +1523,7 @@ export class FlowChart {
     return selShapesOf(this.sel).length > 0;
   }
 
+<<<<<<< HEAD
   // 当前选中的节点（形状）列表：供 AI 提示词注入"选中的节点"引用。
   // 只返回节点（removeNode 等只处理节点），选中连线时为空。
   getSelectedNodeRefs(): { id: string; text: string }[] {
@@ -1558,6 +1543,8 @@ export class FlowChart {
       }));
   }
 
+=======
+>>>>>>> parent of 807181d (feat: 新增 ELK 自动布局能力及相关功能)
   // 订阅选中变化（参数为"当前是否选中了形状"，注册时先回调一次当前值），
   // 返回退订函数
   onSelectionChange(cb: (hasShapeSelection: boolean) => void): () => void {

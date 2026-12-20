@@ -6,7 +6,6 @@ import {
   toSemanticGraph,
 } from "../src/ai-protocol";
 import { layoutFlowGraph } from "../src/auto-layout";
-import { layoutFlowGraphWithELK } from "../src/elk-auto-layout";
 import type { FlowData } from "../src/data";
 import { placeNodeInDirection } from "../src/geometry";
 
@@ -299,51 +298,5 @@ describe("语义图 → FlowData 自动布局", () => {
     const layers = [...new Set(data.nodes.map((n) => n.y))].sort((a, b) => a - b);
     expect(layers[1]! - layers[0]!).toBeGreaterThanOrEqual(56);
     expect(layoutFlowGraph({ nodes: [], edges: [] })).toEqual({ nodes: [], edges: [] });
-  });
-});
-
-describe("ELK 自动布局（全新画布）", () => {
-  it("TB：分层下行、端口方向按 ELK 实际路由推断、节点不重叠", async () => {
-    const data = await layoutFlowGraphWithELK(reviewGraph);
-    expect(data.nodes).toHaveLength(5);
-    expect(data.edges).toHaveLength(4);
-    const byId = new Map(data.nodes.map((n) => [n.id, n]));
-    expect(byId.get("handle")!.y).toBeGreaterThan(byId.get("start")!.y);
-    expect(byId.get("check")!.y).toBeGreaterThan(byId.get("handle")!.y);
-    for (let i = 0; i < data.nodes.length; i++) {
-      for (let j = i + 1; j < data.nodes.length; j++) {
-        expect(overlaps(data.nodes[i]!, data.nodes[j]!)).toBe(false);
-      }
-    }
-    // 主链沿主轴：下出上进（ELK 统一交给正交路由，方向必须显式冻结）
-    expect(data.edges[0]).toMatchObject({ fromDir: "bottom", toDir: "top" });
-    expect(data.edges.every((e) => e.fromDir && e.toDir)).toBe(true);
-  });
-
-  it("LR：改为横向分层，端口换到左右", async () => {
-    const data = await layoutFlowGraphWithELK(reviewGraph, { direction: "LR" });
-    const byId = new Map(data.nodes.map((n) => [n.id, n]));
-    expect(byId.get("handle")!.x).toBeGreaterThan(byId.get("start")!.x);
-    expect(data.edges[0]).toMatchObject({ fromDir: "right", toDir: "left" });
-  });
-
-  it("语义边显式端口方向优先；空图直接返回", async () => {
-    const data = await layoutFlowGraphWithELK({
-      nodes: [
-        { id: "a", text: "校验" },
-        { id: "b", text: "是" },
-        { id: "c", text: "否" },
-      ],
-      edges: [
-        { from: "a", to: "b", text: "是", fromDir: "right" },
-        { from: "a", to: "c", text: "否", fromDir: "bottom" },
-      ],
-    });
-    expect(data.edges[0]).toMatchObject({ fromDir: "right", text: "是" });
-    expect(data.edges[1]).toMatchObject({ fromDir: "bottom", text: "否" });
-    expect(await layoutFlowGraphWithELK({ nodes: [], edges: [] })).toEqual({
-      nodes: [],
-      edges: [],
-    });
   });
 });

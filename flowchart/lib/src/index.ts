@@ -76,5 +76,3 @@ export { layoutFlowGraph } from './auto-layout.js'
 export type { FlowLayoutDirection, FlowLayoutOptions } from './auto-layout.js'
 export { FLOW_AUTO_LAYOUT_CAPABILITY } from './flow-layout-capability.js'
 export type { FlowAutoLayoutCapability } from './flow-layout-capability.js'
-// ELK 布局能力：官方默认布局器（异步），第三方按同名能力键覆盖
-export { ElkAutoLayout, layoutFlowGraphWithELK } from './elk-auto-layout.js'

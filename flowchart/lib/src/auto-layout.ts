@@ -61,9 +61,8 @@ export function layoutFlowGraph(
   const direction = options.direction ?? "TB";
   const nodeWidth = Math.max(40, options.nodeWidth ?? 160);
   const nodeHeight = Math.max(30, options.nodeHeight ?? 99);
-  // 与手动四向新建的 CLICK_CREATE_GAP=80 同口径，四向观感统一
-  const layerGap = Math.max(MIN_LAYER_GAP, options.layerGap ?? 80);
-  const nodeGap = Math.max(8, options.nodeGap ?? 80);
+  const layerGap = Math.max(MIN_LAYER_GAP, options.layerGap ?? 120);
+  const nodeGap = Math.max(8, options.nodeGap ?? 72);
   const origin = options.origin ?? { x: 80, y: 80 };
   const mainSize = direction === "TB" ? nodeHeight : nodeWidth;
   const crossSize = direction === "TB" ? nodeWidth : nodeHeight;

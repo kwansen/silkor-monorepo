@@ -28,15 +28,12 @@ describe("AI 操作协议", () => {
     ).toThrow(/混用/);
   });
 
-  it("非法输入整体拒绝：非数组 / 未知类型 / render 缺图 / 纯文本不属于操作", () => {
+  it("非法输入整体拒绝：非数组 / 未知类型 / render 缺图 / 文本和 answer 不属于操作", () => {
     expect(() => normalizeAIFlowOps({ op: "undo" })).toThrow(/应为操作数组/);
     expect(() => normalizeAIFlowOps("画布上没有开始节点")).toThrow(/应为操作数组/);
     expect(() => normalizeAIFlowOps([{ op: "delete" }])).toThrow(/未知操作类型/);
     expect(() => normalizeAIFlowOps([{ op: "render" }])).toThrow(/缺少 graph/);
-    expect(normalizeAIFlowOps([{ op: "answer", text: "完成" }])).toEqual([
-      { op: "answer", text: "完成" },
-    ]);
-    expect(() => normalizeAIFlowOps([{ op: "answer" }])).toThrow(/answer 操作缺少 text/);
+    expect(() => normalizeAIFlowOps([{ op: "answer", text: "完成" }])).toThrow(/未知操作类型/);
     expect(() => normalizeAIFlowOps([{ op: "undo" }, { op: "bad" }])).toThrow(/第 2 项/);
   });
 

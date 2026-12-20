@@ -30,4 +30,3 @@ export { layoutFlowGraph } from "./auto-layout.js";
 export type { FlowLayoutDirection, FlowLayoutOptions } from "./auto-layout.js";
 export { FLOW_AUTO_LAYOUT_CAPABILITY } from "./flow-layout-capability.js";
 export type { FlowAutoLayoutCapability } from "./flow-layout-capability.js";
-export { ElkAutoLayout, layoutFlowGraphWithELK } from "./elk-auto-layout.js";
