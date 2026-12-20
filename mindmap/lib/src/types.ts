@@ -47,7 +47,7 @@ export const defaultStyle: Style = {
 
 export interface MindMapOptions {
   // 便捷装配（默认）：传入画布元素，场景自建 App 并按官方预设装配全部官方插件
-  //（@silkor/preset 的 officialPlugins()），使用方只需依赖 silkio-mindmap，
+  //（@silkor/preset 的 officialPlugins()），使用方只需依赖 @silkio/mindmap，
   // 不接触 @silkor/core / @silkor/preset
   canvas?: HTMLCanvasElement;
   // 显式装配（高级用法，与 canvas 二选一）：传入宿主自建的 App（要求已安装官方

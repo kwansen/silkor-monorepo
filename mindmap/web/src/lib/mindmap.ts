@@ -1,7 +1,7 @@
-// 导图 Demo 的静态配置：级数样式、示例数据、工具条选项与图标映射。
+﻿// 导图 Demo 的静态配置：级数样式、示例数据、工具条选项与图标映射。
 // 纯数据模块，不依赖 Vue 响应式。
 import type { EdgeShape } from "@silkor/core";
-import type { MindMapNode, Style } from "silkio-mindmap";
+import type { MindMapNode, Style } from "@silkio/mindmap";
 
 export type LayoutDirection = "left" | "right" | "down" | "both";
 

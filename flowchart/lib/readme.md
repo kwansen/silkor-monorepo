@@ -1,11 +1,11 @@
-# silkio-flowchart
+﻿# @silkio/flowchart
 
 流程图领域库：基于 `@silkor/core` 与 `@silkor/preset`，提供开箱即用的 `FlowChart` 门面、形状与连线、正交边路由、吸附、ELK 自动布局、可逆编辑与 AI 结构化编辑。默认便捷模式下使用方只需依赖本包。
 
 ## 安装
 
 ```sh
-pnpm add silkio-flowchart
+pnpm add @silkio/flowchart
 ```
 
 依赖 `@silkor/core`、`@silkor/preset` 与 `elkjs`。
@@ -13,7 +13,7 @@ pnpm add silkio-flowchart
 ## 快速开始
 
 ```ts
-import { FlowChart, type FlowData } from 'silkio-flowchart'
+import { FlowChart, type FlowData } from '@silkio/flowchart'
 
 const data: FlowData = {
   nodes: [
@@ -101,6 +101,6 @@ const result = await chart.apply([
 ## 开发
 
 ```sh
-pnpm --filter silkio-flowchart build
-pnpm --filter silkio-flowchart test    # vitest run
+pnpm --filter @silkio/flowchart build
+pnpm --filter @silkio/flowchart test    # vitest run
 ```

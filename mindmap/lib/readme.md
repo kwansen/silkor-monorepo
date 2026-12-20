@@ -1,11 +1,11 @@
-# silkio-mindmap
+﻿# @silkio/mindmap
 
 思维导图领域库：基于 `@silkor/core` 与 `@silkor/preset`，提供开箱即用的 `MindMap` 门面、树形布局、可逆编辑、折叠、AI 结构化编辑与历史序列化。默认便捷模式下使用方只需依赖本包，不接触引擎内部。
 
 ## 安装
 
 ```sh
-pnpm add silkio-mindmap
+pnpm add @silkio/mindmap
 ```
 
 依赖 `@silkor/core`、`@silkor/preset`（workspace 内为 `workspace:*`）。
@@ -13,7 +13,7 @@ pnpm add silkio-mindmap
 ## 快速开始
 
 ```ts
-import { MindMap, type MindMapNode } from 'silkio-mindmap'
+import { MindMap, type MindMapNode } from '@silkio/mindmap'
 
 const data: MindMapNode = {
   text: '主题',
@@ -96,7 +96,7 @@ const result = await mindmap.ai.apply([
 ## 开发
 
 ```sh
-pnpm --filter silkio-mindmap build
+pnpm --filter @silkio/mindmap build
 ```
 
 `tests/` 目录已有测试文件，但本包 `test` 脚本目前仍是 npm 默认占位（会报错），尚未接入测试运行器。

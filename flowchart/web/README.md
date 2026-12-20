@@ -1,12 +1,12 @@
-# 流程图 Web Demo
+﻿# 流程图 Web Demo
 
-`silkio-flowchart` 领域库的演示应用：Astro 提供页面入口，Vue 组件承载画布、工具条、文档管理与 AI 侧边栏。
+`@silkio/flowchart` 领域库的演示应用：Astro 提供页面入口，Vue 组件承载画布、工具条、文档管理与 AI 侧边栏。
 
 ## 技术栈
 
 - Astro 7 + Vue 3（整页以 `client:only="vue"` 客户端岛屿渲染，画布 API 依赖真实 DOM，无 SSR 输出）
 - Tailwind CSS 4（Vite 插件）
-- `silkio-flowchart`：领域门面，`App` 与官方插件在其内部装配，UI 层只依赖公开导出
+- `@silkio/flowchart`：领域门面，`App` 与官方插件在其内部装配，UI 层只依赖公开导出
 - `@silkor/web-ui`：共享 UI 与 AI 基础设施
 - IndexedDB：文档持久化与自动保存
 
@@ -27,7 +27,7 @@ pnpm --filter ./flowchart/web build    # 构建依赖后输出到 dist/
 pnpm --filter ./flowchart/web preview  # 本地预览构建产物
 ```
 
-该命令会先构建 `silkio-flowchart` 及其 workspace 依赖，再执行 Astro 构建，可直接用于 EdgeOne 等平台的构建命令。
+该命令会先构建 `@silkio/flowchart` 及其 workspace 依赖，再执行 Astro 构建，可直接用于 EdgeOne 等平台的构建命令。
 
 > 两个 web 包的 `name` 相同（都是 `web`），从仓库根执行时按目录路径 `--filter ./flowchart/web` 选择，避免命中另一个应用。
 

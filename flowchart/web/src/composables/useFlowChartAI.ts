@@ -1,7 +1,7 @@
-// 演示宿主 AI 调用层：调用模型并向 FlowChart.apply 提交结构化操作。
+﻿// 演示宿主 AI 调用层：调用模型并向 FlowChart.apply 提交结构化操作。
 // 正式宿主的工具循环与提示词见桌面应用。
 import { computed, ref, watch } from "vue";
-import type { AIFlowOp, FlowChart } from "silkio-flowchart";
+import type { AIFlowOp, FlowChart } from "@silkio/flowchart";
 import { AI_CONFIG_KEY, isOpsStream, loadAIConfig } from "../lib/ai";
 import type { AIConfig, ChatMessage, PendingReply } from "../lib/ai";
 

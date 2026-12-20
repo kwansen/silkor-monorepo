@@ -1,13 +1,13 @@
-# 思维导图 Web Demo
+﻿# 思维导图 Web Demo
 
-`silkio-mindmap` 领域库的演示应用：Astro 提供页面入口，Vue 组件承载画布、工具条、文档管理与 AI 侧边栏。
+`@silkio/mindmap` 领域库的演示应用：Astro 提供页面入口，Vue 组件承载画布、工具条、文档管理与 AI 侧边栏。
 
 ## 技术栈
 
 - Astro 7 + Vue 3（整页以 `client:only="vue"` 客户端岛屿渲染，画布 API 依赖真实 DOM，无 SSR 输出）
 - Tailwind CSS 4（Vite 插件）
 - `@silkor/core` + `@silkor/preset`：装配 `App` 与全部官方插件
-- `silkio-mindmap`：思维导图领域逻辑
+- `@silkio/mindmap`：思维导图领域逻辑
 - `@silkor/web-ui`：共享 UI 与 AI 基础设施
 - IndexedDB：文档持久化与自动保存
 
@@ -28,7 +28,7 @@ pnpm --filter ./mindmap/web build     # 构建依赖后输出到 dist/
 pnpm --filter ./mindmap/web preview   # 本地预览构建产物
 ```
 
-该命令会先构建 `silkio-mindmap` 及其 workspace 依赖，再执行 Astro 构建，可直接用于 EdgeOne 等平台的构建命令。
+该命令会先构建 `@silkio/mindmap` 及其 workspace 依赖，再执行 Astro 构建，可直接用于 EdgeOne 等平台的构建命令。
 
 > 两个 web 包的 `name` 相同（都是 `web`），从仓库根执行时按目录路径 `--filter ./mindmap/web` 选择，避免命中另一个应用。
 

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "pnpm --workspace-concurrency=1 --filter silkio-flowchart... build && astro build",
+    "build": "pnpm --workspace-concurrency=1 --filter @silkio/flowchart... build && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -21,7 +21,7 @@
     "comark": "^0.10.1",
     "overlayscrollbars": "^2.17.1",
     "overlayscrollbars-vue": "^0.5.10",
-    "silkio-flowchart": "workspace:*",
+    "@silkio/flowchart": "workspace:*",
     "tailwindcss": "^4.3.5",
     "vue": "^3.5.48"
   }
