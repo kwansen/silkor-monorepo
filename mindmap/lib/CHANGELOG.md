@@ -1,5 +1,14 @@
 # @silkio/mindmap
 
+## 0.1.3
+
+### Patch Changes
+
+- e8311c3: 1
+- Updated dependencies [e8311c3]
+  - @silkor/core@0.1.3
+  - @silkor/preset@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes

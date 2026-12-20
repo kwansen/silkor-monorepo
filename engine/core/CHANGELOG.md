@@ -1,5 +1,11 @@
 # @silkor/core
 
+## 0.1.3
+
+### Patch Changes
+
+- e8311c3: 1
+
 ## 0.1.2
 
 ### Patch Changes

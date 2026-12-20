@@ -1,5 +1,21 @@
 # @silkor/preset
 
+## 0.1.3
+
+### Patch Changes
+
+- e8311c3: 1
+- Updated dependencies [e8311c3]
+  - @silkor/core@0.1.3
+  - @silkor/plugin-clipboard@0.1.3
+  - @silkor/plugin-command@0.1.3
+  - @silkor/plugin-exporter@0.1.3
+  - @silkor/plugin-history@0.1.3
+  - @silkor/plugin-interaction@0.1.3
+  - @silkor/plugin-selection@0.1.3
+  - @silkor/plugin-text-editor@0.1.3
+  - @silkor/plugin-viewport@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes

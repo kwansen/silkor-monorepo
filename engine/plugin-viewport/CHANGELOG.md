@@ -1,5 +1,13 @@
 # @silkor/plugin-viewport
 
+## 0.1.3
+
+### Patch Changes
+
+- e8311c3: 1
+- Updated dependencies [e8311c3]
+  - @silkor/core@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes
