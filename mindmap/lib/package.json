@@ -15,7 +15,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
@@ -24,5 +24,9 @@
   "dependencies": {
     "@silkor/core": "workspace:*",
     "@silkor/preset": "workspace:*"
+  },
+  "devDependencies": {
+    "@silkor/plugin-history": "workspace:*",
+    "vitest": "^5.1.2"
   }
 }

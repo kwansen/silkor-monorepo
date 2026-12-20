@@ -363,6 +363,13 @@ importers:
       '@silkor/preset':
         specifier: workspace:*
         version: link:../../engine/preset
+    devDependencies:
+      '@silkor/plugin-history':
+        specifier: workspace:*
+        version: link:../../engine/plugin-history
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(vite@8.4.4(jiti@2.7.0)(yaml@2.9.1))
 
   mindmap/web:
     dependencies:
