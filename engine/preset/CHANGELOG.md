@@ -1,5 +1,21 @@
 # @silkor/preset
 
+## 0.1.5
+
+### Patch Changes
+
+- bc99edf: 1
+- Updated dependencies [bc99edf]
+  - @silkor/core@0.1.5
+  - @silkor/plugin-clipboard@0.1.5
+  - @silkor/plugin-command@0.1.5
+  - @silkor/plugin-exporter@0.1.5
+  - @silkor/plugin-history@0.1.5
+  - @silkor/plugin-interaction@0.1.5
+  - @silkor/plugin-selection@0.1.5
+  - @silkor/plugin-text-editor@0.1.5
+  - @silkor/plugin-viewport@0.1.5
+
 ## 0.1.4
 
 ### Patch Changes

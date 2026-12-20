@@ -1,5 +1,11 @@
 # @silkor/core
 
+## 0.1.5
+
+### Patch Changes
+
+- bc99edf: 1
+
 ## 0.1.4
 
 ### Patch Changes
