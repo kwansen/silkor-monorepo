@@ -1,4 +1,4 @@
-﻿# @silkio/flowchart
+# @silkio/flowchart
 
 流程图领域库：基于 `@silkor/core` 与 `@silkor/preset`，提供开箱即用的 `FlowChart` 门面、形状与连线、正交边路由、吸附、ELK 自动布局、可逆编辑与 AI 结构化编辑。默认便捷模式下使用方只需依赖本包。
 

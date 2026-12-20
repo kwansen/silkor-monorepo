@@ -1,4 +1,4 @@
-﻿﻿import type { App, Text } from "@silkor/core";
+import type { App, Text } from "@silkor/core";
 import type { HistoryCapability } from "@silkor/core";
 import type { SelectionCapability } from "@silkor/core";
 import type { TextEditorCapability } from "@silkor/core";

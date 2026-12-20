@@ -1,4 +1,4 @@
-﻿﻿﻿﻿import { CANVAS_CLICK_CAPABILITY, SILKOR_CLIPBOARD_MIME, Text } from '@silkor/core'
+import { CANVAS_CLICK_CAPABILITY, SILKOR_CLIPBOARD_MIME, Text } from '@silkor/core'
 import type { App, EditableText, Node, Plugin } from '@silkor/core'
 import { TEXT_EDITOR_CAPABILITY } from '@silkor/core'
 import type { TextEditorCapability } from '@silkor/core'

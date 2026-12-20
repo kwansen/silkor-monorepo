@@ -1,4 +1,4 @@
-﻿# @silkio/mindmap
+# @silkio/mindmap
 
 思维导图领域库：基于 `@silkor/core` 与 `@silkor/preset`，提供开箱即用的 `MindMap` 门面、树形布局、可逆编辑、折叠、AI 结构化编辑与历史序列化。默认便捷模式下使用方只需依赖本包，不接触引擎内部。
 

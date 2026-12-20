@@ -1,4 +1,4 @@
-﻿import { CANVAS_CLICK_CAPABILITY } from '@silkor/core'
+import { CANVAS_CLICK_CAPABILITY } from '@silkor/core'
 import type { App, Node, Plugin } from '@silkor/core'
 import type { CanvasClickCapability } from '@silkor/core'
 

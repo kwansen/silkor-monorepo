@@ -1,4 +1,4 @@
-﻿// 演示宿主 AI 调用层：调用模型并直接向 MindMap.ai.apply 提交结构化操作。
+// 演示宿主 AI 调用层：调用模型并直接向 MindMap.ai.apply 提交结构化操作。
 // 正式宿主的工具循环与提示词见桌面应用；浏览器直连要求服务端允许 CORS。
 import { computed, ref, watch } from "vue";
 import type { AIEditStep, AIMindMapOp, MindMap } from "@silkio/mindmap";

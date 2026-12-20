@@ -1,4 +1,4 @@
-﻿﻿import { App, VIEWPORT_CAPABILITY, TEXT_EDITOR_CAPABILITY } from "@silkor/core";
+import { App, VIEWPORT_CAPABILITY, TEXT_EDITOR_CAPABILITY } from "@silkor/core";
 import type {
   ExportOptions,
   HistoryCapability,

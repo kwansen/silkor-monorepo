@@ -1,4 +1,4 @@
-﻿// AI 侧边栏数据模型与小工具：通用部分在 @silkor/web-ui/ai，
+// AI 侧边栏数据模型与小工具：通用部分在 @silkor/web-ui/ai，
 // 这里只注入 flowchart 的 steps 领域类型与 localStorage key。
 import type { AIFlowStep } from "@silkio/flowchart";
 import type { AIConfig, ChatMessage as SharedChatMessage } from "@silkor/web-ui/ai";

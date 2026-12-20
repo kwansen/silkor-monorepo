@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 // 思维导图 Demo 宿主：装配 App 与官方插件、挂载 MindMap 场景，并负责文档管理
 // （IndexedDB 持久化 + 自动保存）。UI 子组件（工具条 / 文档切换器 / AI 侧边栏）
 // 只做展示与交互事件，画布动作由本组件统一执行。

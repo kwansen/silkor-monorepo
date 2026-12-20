@@ -1,4 +1,4 @@
-﻿# 流程图 Web Demo
+# 流程图 Web Demo
 
 `@silkio/flowchart` 领域库的演示应用：Astro 提供页面入口，Vue 组件承载画布、工具条、文档管理与 AI 侧边栏。
 

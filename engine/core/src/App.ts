@@ -1,4 +1,4 @@
-﻿import type { Node, NodeChangeEvent } from "./Node.js"
+import type { Node, NodeChangeEvent } from "./Node.js"
 import type { Plugin } from "./Plugin.js"
 import { Renderer } from "./Renderer.js"
 import { Camera } from "./Camera.js"

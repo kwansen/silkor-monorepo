@@ -1,4 +1,4 @@
-﻿<script setup lang="ts">
+<script setup lang="ts">
 // 公共工具条在 @silkor/web-ui/toolbar，这里只提供 flowchart 的领域按钮配置。
 import { computed } from "vue";
 import type { ShapeKind } from "@silkio/flowchart";
