@@ -3,7 +3,7 @@
   "baseBranch": "master",
   "access": "restricted",
   "privatePackages": {
-    "version": true,
+    "version": false,
     "tag": false
   },
   "ignore": [],

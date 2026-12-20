@@ -1,0 +1,46 @@
+# 工作流名称，会显示在 GitHub 仓库的 Actions 页面
+name: Release
+
+# 触发条件：代码 push 到 master 分支时运行这个工作流
+on:
+  push:
+    branches: [master]
+
+# 赋予这个工作流里的任务（job）的权限
+permissions:
+  contents: write # 允许提交代码改动：升版本号、写 CHANGELOG、删 changeset 文件
+  pull-requests: write # 允许创建 Version Packages PR
+
+# 并发控制：同一分支上连续 push 时，取消旧的运行、只保留最新的，避免互相冲突
+concurrency: ${{ github.workflow }}-${{ github.ref }}
+
+jobs:
+  release: # job 的 id，随便起，日志里会显示
+    runs-on: ubuntu-latest # 在 GitHub 提供的 Ubuntu 虚拟机上执行
+
+    steps: # 按顺序执行的步骤
+      # 第 1 步：把仓库代码检出到虚拟机上
+      - uses: actions/checkout@v7
+
+      # 第 2 步：安装 pnpm 包管理器
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.30.1 # 与 package.json 里的 packageManager 版本保持一致
+
+      # 第 3 步：安装 Node.js，并开启 pnpm 的依赖缓存以加快安装
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      # 第 4 步：严格按 pnpm-lock.yaml 安装依赖，保证与本地环境一致
+      - run: pnpm install --frozen-lockfile
+
+      # 第 5 步：核心步骤——升版本、更新 CHANGELOG、消费掉 changeset 文件，然后开 PR
+      - uses: changesets/action@v2
+        with:
+          version-script: pnpm changeset version # 实际执行的升版本命令
+          commit-message: "chore: version packages" # 提交信息
+          pr-title: "chore: version packages" # 自动创建的 PR 标题
+        # 想顺带发布到 npm 时，取消下一行的注释（需先配置 NPM_TOKEN）：
+        publish-script: pnpm changeset publish
