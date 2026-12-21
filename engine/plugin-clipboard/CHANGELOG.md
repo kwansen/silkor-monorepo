@@ -1,5 +1,13 @@
 # @silkor/plugin-clipboard
 
+## 0.1.8
+
+### Patch Changes
+
+- 7c8a34d: 修复发布产物缺少 dist 的问题
+- Updated dependencies [7c8a34d]
+  - @silkor/core@0.1.8
+
 ## 0.1.7
 
 ### Patch Changes

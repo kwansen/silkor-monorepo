@@ -1,5 +1,21 @@
 # @silkor/preset
 
+## 0.1.8
+
+### Patch Changes
+
+- 7c8a34d: 修复发布产物缺少 dist 的问题
+- Updated dependencies [7c8a34d]
+  - @silkor/core@0.1.8
+  - @silkor/plugin-clipboard@0.1.8
+  - @silkor/plugin-command@0.1.8
+  - @silkor/plugin-exporter@0.1.8
+  - @silkor/plugin-history@0.1.8
+  - @silkor/plugin-interaction@0.1.8
+  - @silkor/plugin-selection@0.1.8
+  - @silkor/plugin-text-editor@0.1.8
+  - @silkor/plugin-viewport@0.1.8
+
 ## 0.1.7
 
 ### Patch Changes
