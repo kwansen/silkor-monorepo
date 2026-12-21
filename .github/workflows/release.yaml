@@ -42,5 +42,5 @@ jobs:
           version-script: pnpm changeset version # 实际执行的升版本命令
           commit-message: "chore: version packages" # 提交信息
           pr-title: "chore: version packages" # 自动创建的 PR 标题
-        # 想顺带发布到 npm 时，取消下一行的注释（需先配置 NPM_TOKEN）：
-        publish-script: pnpm changeset publish
+          # 想顺带发布到 npm 时，取消下一行的注释（需先配置 NPM_TOKEN）：
+          publish-script: pnpm changeset publish
