@@ -1,5 +1,13 @@
 # @silkor/plugin-clipboard
 
+## 0.1.7
+
+### Patch Changes
+
+- 85c5cca: 1
+- Updated dependencies [85c5cca]
+  - @silkor/core@0.1.7
+
 ## 0.1.6
 
 ### Patch Changes

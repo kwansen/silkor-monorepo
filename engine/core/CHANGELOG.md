@@ -1,5 +1,11 @@
 # @silkor/core
 
+## 0.1.7
+
+### Patch Changes
+
+- 85c5cca: 1
+
 ## 0.1.6
 
 ### Patch Changes
