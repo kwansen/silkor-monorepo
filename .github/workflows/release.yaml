@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write # 允许提交代码改动：升版本号、写 CHANGELOG、删 changeset 文件
   pull-requests: write # 允许创建 Version Packages PR
+  id-token: write # 允许 GitHub 签发 OIDC token，用于 npm Trusted Publishing
 
 # 并发控制：同一分支上连续 push 时，取消旧的运行、只保留最新的，避免互相冲突
 concurrency: ${{ github.workflow }}-${{ github.ref }}
@@ -42,5 +43,5 @@ jobs:
           version-script: pnpm changeset version # 实际执行的升版本命令
           commit-message: "chore: version packages" # 提交信息
           pr-title: "chore: version packages" # 自动创建的 PR 标题
-          # 想顺带发布到 npm 时，取消下一行的注释（需先配置 NPM_TOKEN）：
+          # 使用 npm Trusted Publishing（OIDC）发布到 npm
           publish-script: pnpm changeset publish

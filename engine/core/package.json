@@ -13,7 +13,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kwansen/silkor.git"
+    "url": "git+https://github.com/kwansen/silkor-monorepo.git"
   },
   "type": "module",
   "main": "./dist/index.js",
