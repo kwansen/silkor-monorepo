@@ -1,0 +1,12 @@
+@silkor/core: read-write
+@silkor/plugin-clipboard: read-write
+@silkor/plugin-command: read-write
+@silkor/plugin-exporter: read-write
+@silkor/plugin-history: read-write
+@silkor/plugin-interaction: read-write
+@silkor/plugin-selection: read-write
+@silkor/plugin-text-editor: read-write
+@silkor/plugin-viewport: read-write
+@silkor/preset: read-write
+@silkio/flowchart: read-write
+@silkio/mindmap: read-write
