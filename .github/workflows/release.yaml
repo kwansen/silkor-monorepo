@@ -37,7 +37,10 @@ jobs:
       # 第 4 步：严格按 pnpm-lock.yaml 安装依赖，保证与本地环境一致
       - run: pnpm install --frozen-lockfile
 
-      # 第 5 步：核心步骤——升版本、更新 CHANGELOG、消费掉 changeset 文件，然后开 PR
+      # 第 5 步：构建所有可发布包，生成被 files: ["dist"] 引用的产物
+      - run: pnpm -r --filter "@silkor/*" --filter "@silkio/*" --if-present build
+
+      # 第 6 步：核心步骤——升版本、更新 CHANGELOG、消费掉 changeset 文件，然后开 PR
       - uses: changesets/action@v2
         with:
           version-script: pnpm changeset version # 实际执行的升版本命令

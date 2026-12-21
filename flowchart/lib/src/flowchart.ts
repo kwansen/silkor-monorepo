@@ -1523,7 +1523,6 @@ export class FlowChart {
     return selShapesOf(this.sel).length > 0;
   }
 
-<<<<<<< HEAD
   // 当前选中的节点（形状）列表：供 AI 提示词注入"选中的节点"引用。
   // 只返回节点（removeNode 等只处理节点），选中连线时为空。
   getSelectedNodeRefs(): { id: string; text: string }[] {
@@ -1543,8 +1542,6 @@ export class FlowChart {
       }));
   }
 
-=======
->>>>>>> parent of 807181d (feat: 新增 ELK 自动布局能力及相关功能)
   // 订阅选中变化（参数为"当前是否选中了形状"，注册时先回调一次当前值），
   // 返回退订函数
   onSelectionChange(cb: (hasShapeSelection: boolean) => void): () => void {
